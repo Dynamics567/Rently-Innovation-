@@ -181,7 +181,6 @@ body{min-height:100vh;}
 <script src="assets/api.js"></script>
 <script>
 const params=new URLSearchParams(window.location.search);
-const initialProvider = params.get('role')==='provider';
 const inviteToken = params.get('inviteToken');
 const inviteEmail = params.get('inviteEmail');
 // Carried through to /auth/signup untouched — a referred signup, from the
@@ -189,6 +188,14 @@ const inviteEmail = params.get('inviteEmail');
 // bad/unknown code never blocks the signup; Campaigns' own listener drops
 // it silently (see SignupReferralListener).
 const referralCode = params.get('ref');
+// Every scoring milestone the Refer & Win campaign awards only fires for a
+// referred Rental Partner signup, never a renter one — so any referral
+// link defaults the role toggle to Rental Partner, even a bare ?ref= with
+// no explicit role param, so a shared link actually has a chance to earn
+// its ambassador points instead of silently landing on a signup that can
+// never qualify. This only sets the default; the toggle below still lets
+// a genuinely renter-only visitor switch before creating their account.
+const initialProvider = params.get('role')==='provider' || !!referralCode;
 // Overrides the usual role-based post-auth redirect — e.g. the campaign
 // page's "Become an Ambassador" CTA sends people here with
 // next=ambassador-dashboard so they land there instead of dashboard-renter.

@@ -239,10 +239,16 @@ document.getElementById('scoreMaxRow').innerHTML = icon('check',{size:14,stroke:
   const chip = document.getElementById('referredChip');
   chip.innerHTML = icon('check',{size:13,stroke:2.6}) + `<span>You're joining via a referral code</span>`;
   chip.style.display = 'inline-flex';
-  document.getElementById('heroSub').textContent = "You've been invited to join Rently. Create your account below — your referral is tracked automatically, no extra steps needed.";
+  document.getElementById('heroSub').textContent = "You've been invited to join Rently as a Rental Partner. Create your account below — your referral is tracked automatically, no extra steps needed. Just renting? You can still switch to a renter account on the next screen.";
   const cta = document.getElementById('primaryCta');
-  cta.textContent = 'Join Rently';
-  cta.href = `auth?ref=${encodeURIComponent(ref)}`;
+  cta.textContent = 'Join as a Rental Partner';
+  // Every scoring milestone on this campaign (see "How scoring works" below)
+  // only fires for a referred Rental Partner signup, never a renter one —
+  // defaulting the signup role here means a shared link actually earns the
+  // ambassador points by default, instead of silently landing on a renter
+  // signup that can never qualify. The role toggle on the next screen still
+  // lets a genuinely renter-only visitor switch — this only sets the default.
+  cta.href = `auth?ref=${encodeURIComponent(ref)}&role=provider`;
 })();
 
 /* ============ SESSION-AWARE NAV ============ */
