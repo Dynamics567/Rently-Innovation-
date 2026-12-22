@@ -204,14 +204,22 @@ export class DomainEventsListener {
 
   @OnEvent(DomainEvents.VerificationDocumentReviewed)
   async onVerificationDocumentReviewed(payload: VerificationDocumentReviewedEventPayload) {
-    await this.deliver(payload.recipientId, NotificationType.VERIFICATION_DOCUMENT_REVIEWED, payload);
+    await this.deliver(
+      payload.recipientId,
+      NotificationType.VERIFICATION_DOCUMENT_REVIEWED,
+      payload,
+    );
   }
 
   @OnEvent(DomainEvents.AmbassadorRegistered)
   async onAmbassadorRegistered(payload: AmbassadorRegisteredEventPayload) {
+    // Fires for every signup now, not just an explicit "join" click —
+    // copy must not describe an application/review step that no longer
+    // exists for getting the link itself; review still gates the public
+    // leaderboard, which AmbassadorApproved covers separately.
     await this.deliver(payload.recipientId, NotificationType.AMBASSADOR_REGISTERED, payload, {
-      subject: 'Your Referral Ambassador application was received',
-      body: "Thanks for applying to become a Rently Referral Ambassador. We're reviewing your application and will let you know as soon as it's approved.",
+      subject: 'Your Rently referral link is ready',
+      body: "You now have your own Rently referral link — share it to earn points as your referrals register, verify, and list. We review new Ambassadors before they appear on the public leaderboard, and we'll let you know the moment you're approved.",
     });
   }
 
@@ -219,7 +227,7 @@ export class DomainEventsListener {
   async onAmbassadorApproved(payload: AmbassadorApprovedEventPayload) {
     await this.deliver(payload.recipientId, NotificationType.AMBASSADOR_APPROVED, payload, {
       subject: "You're an approved Rently Referral Ambassador",
-      body: 'Your Referral Ambassador application has been approved. Log in to get your referral link and start tracking your referrals.',
+      body: "You're now approved and visible on the public leaderboard — keep sharing your referral link to climb it.",
     });
   }
 
@@ -277,10 +285,19 @@ export class DomainEventsListener {
       if (!email) return;
       const user = await this.usersService.getById(recipientId).catch(() => null);
       if (user?.email) {
-        await this.notificationsService.notifyEmail(recipientId, user.email, type, record, email.subject, email.body);
+        await this.notificationsService.notifyEmail(
+          recipientId,
+          user.email,
+          type,
+          record,
+          email.subject,
+          email.body,
+        );
       }
     } catch (err) {
-      this.logger.error(`Failed to deliver ${type} notification to ${recipientId}: ${(err as Error).message}`);
+      this.logger.error(
+        `Failed to deliver ${type} notification to ${recipientId}: ${(err as Error).message}`,
+      );
     }
   }
 }

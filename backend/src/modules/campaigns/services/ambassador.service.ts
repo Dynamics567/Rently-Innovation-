@@ -16,6 +16,7 @@ import { PointsLedgerService } from './points-ledger.service';
 const REFERRAL_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const REFERRAL_CODE_LENGTH = 8;
 const MAX_CODE_GENERATION_ATTEMPTS = 10;
+const POSTGRES_UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class AmbassadorService {
@@ -27,7 +28,17 @@ export class AmbassadorService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  /** Idempotent — mirrors ProviderProfileService.createProfile()'s own early return for an existing profile. */
+  /**
+   * Idempotent — mirrors ProviderProfileService.createProfile()'s own
+   * early return for an existing profile. Now reachable from several
+   * concurrent self-service GETs (getByUserId()'s lazy auto-provision,
+   * called from /me, /me/referrals, /me/points and /me/summary) as well
+   * as the signup listener, so a true race on the same user_id is
+   * possible; the unique index on ambassador_profiles.user_id is the
+   * real guarantee, this just turns the loser's insert into a clean
+   * re-read instead of an unhandled 23505, same pattern as
+   * ReferralMilestoneRepository.recordIfNew().
+   */
   async register(userId: string): Promise<AmbassadorProfile> {
     const existing = await this.ambassadorRepository.findByUserId(userId);
     if (existing) return existing;
@@ -41,7 +52,16 @@ export class AmbassadorService {
       referralCode,
       agreementAcceptedAt: new Date(),
     });
-    const saved = await this.ambassadorRepository.save(profile);
+    let saved: AmbassadorProfile;
+    try {
+      saved = await this.ambassadorRepository.save(profile);
+    } catch (err) {
+      if ((err as { code?: string }).code === POSTGRES_UNIQUE_VIOLATION) {
+        const raceWinner = await this.ambassadorRepository.findByUserId(userId);
+        if (raceWinner) return raceWinner;
+      }
+      throw err;
+    }
     await this.auditLogService.record({
       actorId: userId,
       actorType: AuditActorType.USER,

@@ -209,7 +209,11 @@ document.getElementById('roleProviderIcon').innerHTML=icon('wallet',{size:16});
 document.getElementById('googleBtn').innerHTML='<span style="font-weight:800;color:#4285F4">G</span> Continue with Google';
 document.getElementById('appleBtn').innerHTML=icon('shield',{size:15})+' Continue with Apple';
 
-let mode = inviteToken ? 'signup' : 'login'; // 'login' | 'signup'
+// A referral link's whole point is to get someone to sign up — landing
+// them on the Login tab with a "sign up to get started" banner makes no
+// sense, so a referral code (like an invite token or a role=provider
+// link) forces the Signup tab open from the start.
+let mode = (inviteToken || referralCode || initialProvider) ? 'signup' : 'login'; // 'login' | 'signup'
 let role= initialProvider ? 'provider' : 'renter';
 
 function paintBrand(){
@@ -255,7 +259,6 @@ function renderMode(){
 }
 document.getElementById('tabLogin').addEventListener('click',()=>{mode='login';renderMode();});
 document.getElementById('tabSignup').addEventListener('click',()=>{mode='signup';renderMode();});
-if(initialProvider){ mode='signup'; }
 renderMode();
 if(inviteToken && inviteEmail){
   document.getElementById('emailInput').value = inviteEmail;

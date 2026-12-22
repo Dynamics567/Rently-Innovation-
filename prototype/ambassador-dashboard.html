@@ -180,16 +180,24 @@ body{padding-top:0;}
 const session = requireSession();
 </script>
 <script>
-document.getElementById('ddSwitch').innerHTML = icon('user',{size:15})+' Switch to Renter';
+/* "Refer & Win" is reachable from both the renter and the provider
+   dashboard now, so the link back must go to whichever one this user
+   actually has, not always the renter dashboard — every account has
+   'renter' as its base role, 'provider' is additive on top of it. */
+const ownDashboardHref = session.user.roles.includes('provider') ? 'dashboard-provider' : 'dashboard-renter';
+const ownDashboardLabel = session.user.roles.includes('provider') ? 'Rental Partner dashboard' : 'Renter dashboard';
+['ddSwitch','linkRenterSwitch','mLinkRenterSwitch'].forEach(id=>document.getElementById(id).href = ownDashboardHref);
+
+document.getElementById('ddSwitch').innerHTML = icon('user',{size:15})+' Switch to '+(session.user.roles.includes('provider')?'Rental Partner':'Renter');
 document.getElementById('ddLogout').innerHTML = icon('logout',{size:15})+' Log out';
 document.getElementById('linkOverview').innerHTML = icon('grid',{size:17})+' Overview';
 document.getElementById('linkReferrals').innerHTML = icon('share',{size:17})+' Referrals';
 document.getElementById('linkPoints').innerHTML = icon('star',{size:17})+' Points';
-document.getElementById('linkRenterSwitch').innerHTML = icon('user',{size:17})+' Renter dashboard';
+document.getElementById('linkRenterSwitch').innerHTML = icon('user',{size:17})+' '+ownDashboardLabel;
 document.getElementById('mLinkOverview').innerHTML = icon('grid',{size:16})+' Overview';
 document.getElementById('mLinkReferrals').innerHTML = icon('share',{size:16})+' Referrals';
 document.getElementById('mLinkPoints').innerHTML = icon('star',{size:16})+' Points';
-document.getElementById('mLinkRenterSwitch').innerHTML = icon('user',{size:16})+' Renter';
+document.getElementById('mLinkRenterSwitch').innerHTML = icon('user',{size:16})+' '+(session.user.roles.includes('provider')?'Partner':'Renter');
 
 document.getElementById('ddLogout').addEventListener('click', async (e)=>{ e.preventDefault(); await apiLogout(); window.location.href='auth'; });
 initAvatarMenu();

@@ -92,6 +92,28 @@ describe('AmbassadorService', () => {
 
       expect(ambassadorRepository.findByReferralCode).toHaveBeenCalledTimes(2);
     });
+
+    it('resolves a concurrent-insert race by re-reading the winner instead of throwing', async () => {
+      const winner = { id: 'ambassador-1', userId: 'user-1', referralCode: 'ABCDEFGH' };
+      ambassadorRepository.save.mockRejectedValueOnce(
+        Object.assign(new Error('duplicate key'), { code: '23505' }),
+      );
+      ambassadorRepository.findByUserId
+        .mockResolvedValueOnce(null) // this call's own initial "does it exist" check
+        .mockResolvedValueOnce(winner); // re-read after losing the insert race
+
+      const result = await service.register('user-1');
+
+      expect(result).toBe(winner);
+      expect(auditLogService.record).not.toHaveBeenCalled();
+      expect(eventEmitter.emit).not.toHaveBeenCalled();
+    });
+
+    it('still throws a non-unique-violation save error rather than masking it', async () => {
+      ambassadorRepository.save.mockRejectedValueOnce(new Error('connection lost'));
+
+      await expect(service.register('user-1')).rejects.toThrow('connection lost');
+    });
   });
 
   describe('getByUserId', () => {
