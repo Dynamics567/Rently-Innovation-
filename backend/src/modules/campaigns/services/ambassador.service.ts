@@ -1,8 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { randomInt } from 'crypto';
-import { DomainException } from '@common/errors/domain.exception';
-import { ErrorCode } from '@common/errors/error-codes.enum';
 import { AuditLogService } from '@common/audit/audit-log.service';
 import { AuditActorType } from '@common/audit/audit-actor-type.enum';
 import { DomainEvents } from '@common/events/domain-events';
@@ -57,14 +55,18 @@ export class AmbassadorService {
     return saved;
   }
 
-  /** Own self-service "me" lookup — also carries pointsBalance, since an ambassador should see their own score even before Phase 4's full dashboard exists. */
+  /**
+   * Own self-service "me" lookup — also carries pointsBalance, since an
+   * ambassador should see their own score even before Phase 4's full
+   * dashboard exists. Auto-provisions via register() on first access
+   * rather than 404ing, so every account that signed up before auto
+   * registration was added still gets a referral code/link the moment
+   * they look for one — no separate "join" step for anyone.
+   */
   async getByUserId(userId: string): Promise<AmbassadorProfile> {
-    const profile = await this.ambassadorRepository.findByUserId(userId);
+    let profile = await this.ambassadorRepository.findByUserId(userId);
     if (!profile) {
-      throw DomainException.notFound(
-        ErrorCode.RESOURCE_NOT_FOUND,
-        'No ambassador profile exists for this user.',
-      );
+      profile = await this.register(userId);
     }
     const pointsBalance = await this.pointsLedgerService.getBalance(profile.id);
     return Object.assign(profile, { pointsBalance });

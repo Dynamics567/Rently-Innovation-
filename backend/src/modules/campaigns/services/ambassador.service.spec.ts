@@ -34,7 +34,9 @@ describe('AmbassadorService', () => {
     };
     usersService = {
       addSelfServiceRole: jest.fn(async () => undefined),
-      getBasicProfilesByIds: jest.fn(async () => [{ id: 'user-1', fullName: 'Ada Lovelace', email: 'ada@example.com' }]),
+      getBasicProfilesByIds: jest.fn(async () => [
+        { id: 'user-1', fullName: 'Ada Lovelace', email: 'ada@example.com' },
+      ]),
     };
     pointsLedgerService = {
       getBalance: jest.fn(async () => 0),
@@ -71,9 +73,14 @@ describe('AmbassadorService', () => {
       expect(result.referralCode).toMatch(/^[A-Z0-9]{8}$/);
       expect(result.status).toBe(AmbassadorStatus.PENDING);
       expect(auditLogService.record).toHaveBeenCalledWith(
-        expect.objectContaining({ action: 'ambassador_profile.register', entityId: 'ambassador-1' }),
+        expect.objectContaining({
+          action: 'ambassador_profile.register',
+          entityId: 'ambassador-1',
+        }),
       );
-      expect(eventEmitter.emit).toHaveBeenCalledWith('ambassador.registered', { recipientId: 'user-1' });
+      expect(eventEmitter.emit).toHaveBeenCalledWith('ambassador.registered', {
+        recipientId: 'user-1',
+      });
     });
 
     it('retries referral-code generation on a collision rather than returning a duplicate', async () => {
@@ -87,20 +94,51 @@ describe('AmbassadorService', () => {
     });
   });
 
+  describe('getByUserId', () => {
+    it('returns the existing profile with pointsBalance attached, without registering again', async () => {
+      const existing = { id: 'ambassador-1', userId: 'user-1', status: AmbassadorStatus.PENDING };
+      ambassadorRepository.findByUserId.mockResolvedValue(existing);
+      pointsLedgerService.getBalance.mockResolvedValue(15);
+
+      const result = await service.getByUserId('user-1');
+
+      expect(usersService.addSelfServiceRole).not.toHaveBeenCalled();
+      expect(ambassadorRepository.save).not.toHaveBeenCalled();
+      expect((result as any).pointsBalance).toBe(15);
+    });
+
+    it('auto-provisions a profile on first access instead of 404ing — no separate join step', async () => {
+      const result = await service.getByUserId('user-1');
+
+      expect(usersService.addSelfServiceRole).toHaveBeenCalledWith('user-1', UserRole.AMBASSADOR);
+      expect(result.referralCode).toMatch(/^[A-Z0-9]{8}$/);
+      expect((result as any).pointsBalance).toBe(0);
+    });
+  });
+
   describe('approve', () => {
     it('sets status to approved, stamps approvedAt/approvedByAdminId, and emits AmbassadorApproved', async () => {
       await service.approve('ambassador-1', 'admin-1');
 
       expect(ambassadorRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining({ status: AmbassadorStatus.APPROVED, approvedByAdminId: 'admin-1' }),
+        expect.objectContaining({
+          status: AmbassadorStatus.APPROVED,
+          approvedByAdminId: 'admin-1',
+        }),
       );
-      expect(eventEmitter.emit).toHaveBeenCalledWith('ambassador.approved', { recipientId: 'user-1' });
+      expect(eventEmitter.emit).toHaveBeenCalledWith('ambassador.approved', {
+        recipientId: 'user-1',
+      });
     });
   });
 
   describe('suspend', () => {
     it('records the reason and does not emit a notification event (none is wired up for suspension)', async () => {
-      const result = await service.suspend('ambassador-1', 'admin-1', 'Suspicious referral pattern');
+      const result = await service.suspend(
+        'ambassador-1',
+        'admin-1',
+        'Suspicious referral pattern',
+      );
 
       expect(result.status).toBe(AmbassadorStatus.SUSPENDED);
       expect(result.suspendedReason).toBe('Suspicious referral pattern');
@@ -111,16 +149,20 @@ describe('AmbassadorService', () => {
   });
 
   describe('getById', () => {
-    it('attaches the linked user\'s name/email via a batch lookup, never a join', async () => {
+    it("attaches the linked user's name/email via a batch lookup, never a join", async () => {
       const result = await service.getById('ambassador-1');
 
       expect(usersService.getBasicProfilesByIds).toHaveBeenCalledWith(['user-1']);
-      expect((result as any).user).toEqual({ id: 'user-1', fullName: 'Ada Lovelace', email: 'ada@example.com' });
+      expect((result as any).user).toEqual({
+        id: 'user-1',
+        fullName: 'Ada Lovelace',
+        email: 'ada@example.com',
+      });
     });
   });
 
   describe('search', () => {
-    it('batch-resolves every row\'s user in one call, not one per row', async () => {
+    it("batch-resolves every row's user in one call, not one per row", async () => {
       ambassadorRepository.search.mockResolvedValue({
         data: [
           { id: 'ambassador-1', userId: 'user-1' },
@@ -143,7 +185,11 @@ describe('AmbassadorService', () => {
 
   describe('disqualify', () => {
     it('sets status to disqualified and records the reason', async () => {
-      const result = await service.disqualify('ambassador-1', 'admin-1', 'Confirmed self-referral fraud');
+      const result = await service.disqualify(
+        'ambassador-1',
+        'admin-1',
+        'Confirmed self-referral fraud',
+      );
 
       expect(result.status).toBe(AmbassadorStatus.DISQUALIFIED);
       expect(result.disqualifiedReason).toBe('Confirmed self-referral fraud');
@@ -152,7 +198,10 @@ describe('AmbassadorService', () => {
 
   describe('activateIfApproved', () => {
     it('promotes Approved to Active', async () => {
-      ambassadorRepository.findByIdOrFail.mockResolvedValue({ id: 'ambassador-1', status: AmbassadorStatus.APPROVED });
+      ambassadorRepository.findByIdOrFail.mockResolvedValue({
+        id: 'ambassador-1',
+        status: AmbassadorStatus.APPROVED,
+      });
 
       await service.activateIfApproved('ambassador-1');
 
@@ -165,7 +214,10 @@ describe('AmbassadorService', () => {
     });
 
     it('is a no-op for any status other than Approved', async () => {
-      ambassadorRepository.findByIdOrFail.mockResolvedValue({ id: 'ambassador-1', status: AmbassadorStatus.PENDING });
+      ambassadorRepository.findByIdOrFail.mockResolvedValue({
+        id: 'ambassador-1',
+        status: AmbassadorStatus.PENDING,
+      });
 
       await service.activateIfApproved('ambassador-1');
 

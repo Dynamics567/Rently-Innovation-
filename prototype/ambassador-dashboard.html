@@ -29,16 +29,6 @@ body{padding-top:0;}
 .section-block .sb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
 .section-block .sb-head h3{font-size:16px;font-weight:600;font-family:var(--sans);}
 
-/* ---- join / agreement screen (shown instead of the shell until registered) ---- */
-.join-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;}
-.join-card{max-width:480px;width:100%;text-align:center;}
-.join-card .ic-big{width:56px;height:56px;border-radius:16px;background:var(--amber-soft,var(--bg-alt));color:var(--amber,var(--ink));display:flex;align-items:center;justify-content:center;margin:0 auto 22px;}
-.join-card h1{font-size:24px;font-weight:400;margin-bottom:10px;}
-.join-card p{color:var(--ink-soft);font-size:14px;line-height:1.7;margin-bottom:28px;}
-.join-rules{text-align:left;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:28px;}
-.join-rules li{font-size:13px;color:var(--ink-soft);line-height:1.8;display:flex;gap:10px;}
-.join-rules li .ic{color:var(--green);flex-shrink:0;margin-top:2px;}
-
 /* ---- referral link share widget ---- */
 .share-card{border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:44px;background:var(--bg-alt);}
 .share-card .s-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px;}
@@ -78,22 +68,6 @@ body{padding-top:0;}
 </style>
 </head>
 <body class="no-grain">
-
-<!-- ============ JOIN / AGREEMENT SCREEN (shown until an ambassador profile exists) ============ -->
-<div class="join-wrap" id="joinScreen" style="display:none;">
-  <div class="join-card">
-    <div class="ic-big" id="joinIcon"></div>
-    <h1>Join the Rently Ambassador Programme</h1>
-    <p>Refer Rental Partners, earn points automatically as they onboard, and compete for this challenge's prize.</p>
-    <ul class="join-rules">
-      <li><span class="ic" id="ruleIcon1"></span><span>You get a personal referral code the moment you join — share it anywhere.</span></li>
-      <li><span class="ic" id="ruleIcon2"></span><span>Points are only ever awarded for real onboarding progress, never for a click.</span></li>
-      <li><span class="ic" id="ruleIcon3"></span><span>Your score and rank update automatically — no manual tracking needed.</span></li>
-    </ul>
-    <div id="joinError" class="banner danger" style="display:none;margin-bottom:20px;text-align:left;"></div>
-    <button class="pill-btn blue lg block" id="joinBtn">I agree — become an Ambassador</button>
-  </div>
-</div>
 
 <!-- ============ DASHBOARD SHELL ============ -->
 <div id="shellRoot" style="display:none;">
@@ -206,10 +180,6 @@ body{padding-top:0;}
 const session = requireSession();
 </script>
 <script>
-document.getElementById('joinIcon').innerHTML = icon('shield',{size:24});
-document.getElementById('ruleIcon1').innerHTML = icon('check',{size:14,stroke:2.6});
-document.getElementById('ruleIcon2').innerHTML = icon('check',{size:14,stroke:2.6});
-document.getElementById('ruleIcon3').innerHTML = icon('check',{size:14,stroke:2.6});
 document.getElementById('ddSwitch').innerHTML = icon('user',{size:15})+' Switch to Renter';
 document.getElementById('ddLogout').innerHTML = icon('logout',{size:15})+' Log out';
 document.getElementById('linkOverview').innerHTML = icon('grid',{size:17})+' Overview';
@@ -242,7 +212,7 @@ document.querySelectorAll('[data-view-link]').forEach(l=>l.addEventListener('cli
 const AMBASSADOR_STATUS_BADGE = {pending:'pending',approved:'info',active:'confirmed',suspended:'cancelled',disqualified:'cancelled'};
 const REFERRAL_STATUS_BADGE = {pending:'pending',qualified:'confirmed',rejected:'cancelled',reversed:'cancelled'};
 const STATUS_COPY = {
-  pending:{t:'Your application is pending review', d:'Most ambassadors are approved within a day. You can share your link already — referrals through it are tracked from the moment you joined.'},
+  pending:{t:'Your Ambassador status is pending review', d:'Most ambassadors are approved within a day. Your referral link already works — referrals through it are tracked from the moment you signed up.'},
   approved:{t:'You\'re approved — go get your first referral!', d:'Your Ambassador status becomes Active automatically the moment your first referral qualifies.'},
   active:{t:'You\'re an active Ambassador', d:'Keep sharing your link — every qualified referral adds to your score.'},
   suspended:{t:'Your Ambassador account is suspended', d:''},
@@ -266,33 +236,9 @@ document.getElementById('overviewKpiRow').innerHTML =
     myProfile = data.profile;
     renderShell(data);
   }catch(e){
-    if(e.code==='RESOURCE_NOT_FOUND'){ showJoinScreen(); return; }
     document.body.innerHTML = `<div style="padding:80px 40px;color:var(--ink-faint)">Couldn't load your Ambassador dashboard. ${apiErrorMessage(e)}</div>`;
   }
 })();
-
-function showJoinScreen(){
-  document.getElementById('joinScreen').style.display='flex';
-  document.getElementById('shellRoot').style.display='none';
-}
-
-document.getElementById('joinBtn').addEventListener('click', async ()=>{
-  const btn=document.getElementById('joinBtn'), errEl=document.getElementById('joinError');
-  errEl.style.display='none';
-  btn.disabled=true; const original=btn.textContent; btn.textContent='Joining…';
-  try{
-    await apiFetch('/ambassadors/register',{method:'POST',body:{}});
-    const {data} = await apiFetch('/ambassadors/me/summary');
-    myProfile = data.profile;
-    document.getElementById('joinScreen').style.display='none';
-    document.getElementById('shellRoot').style.display='block';
-    renderShell(data);
-  }catch(e){
-    errEl.innerHTML = icon('alert',{size:15})+`<div>${apiErrorMessage(e)}</div>`;
-    errEl.style.display='flex';
-    btn.disabled=false; btn.textContent=original;
-  }
-});
 
 function renderShell(summary){
   document.getElementById('shellRoot').style.display='block';
