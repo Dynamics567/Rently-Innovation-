@@ -3,7 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthConfig, EmailConfig, SmsConfig } from '@config/configuration';
+import { AppConfig, AuthConfig, EmailConfig, SmsConfig } from '@config/configuration';
 import { StorageModule } from '@common/storage/storage.module';
 import { AuditLogModule } from '@common/audit/audit-log.module';
 
@@ -127,7 +127,10 @@ import { IsSelfOrAdminPolicy } from './policies/is-self-or-admin.policy';
       provide: EMAIL_SENDER,
       useFactory: (configService: ConfigService) => {
         const email = configService.get<EmailConfig>('email')!;
-        return email.resendApiKey ? new ResendEmailSender(email) : new ConsoleEmailSender();
+        const frontendUrl = configService.get<AppConfig>('app')!.frontendUrl;
+        return email.resendApiKey
+          ? new ResendEmailSender(email, frontendUrl)
+          : new ConsoleEmailSender();
       },
       inject: [ConfigService],
     },
