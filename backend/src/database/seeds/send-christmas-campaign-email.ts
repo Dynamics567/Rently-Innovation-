@@ -23,7 +23,6 @@ const SEND_DELAY_MS = 500;
 const FRONTEND_URL = process.env.FRONTEND_URL ?? 'https://rentlyhub.com.ng';
 const CAMPAIGN_URL = `${FRONTEND_URL.replace(/\/+$/, '')}/campaign-refer-win`;
 const LOGO_URL = `${FRONTEND_URL.replace(/\/+$/, '')}/assets/images/logo.png`;
-const HERO_IMAGE_URL = `${FRONTEND_URL.replace(/\/+$/, '')}/assets/images/christmas-campaign-2026.jpg`;
 
 const BRAND = {
   bg: '#FAF8F4',
@@ -55,40 +54,30 @@ function renderCampaignEmailHtml(firstName: string): string {
 <title>Merry Christmas from Rently</title>
 </head>
 <body style="margin:0;padding:0;background:${BRAND.bg};">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Refer a Rental Partner this Christmas and stand a chance to win an Airtel Outdoor Unit.</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">A note from the Rently team, plus a reminder that Refer &amp; Win is still open.</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.bg};">
     <tr>
       <td align="center" style="padding:40px 16px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${BRAND.surface};border-radius:20px;border:1px solid ${BRAND.line};overflow:hidden;">
-          <tr><td style="height:4px;line-height:4px;font-size:0;background:linear-gradient(90deg,${BRAND.blue},${BRAND.green});">&nbsp;</td></tr>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${BRAND.surface};border-radius:12px;border:1px solid ${BRAND.line};">
           <tr>
-            <td style="padding:28px 40px;text-align:center;border-bottom:1px solid ${BRAND.line};">
-              <img src="${LOGO_URL}" alt="Rently" height="30" style="height:30px;width:auto;display:inline-block;border:0;">
+            <td style="padding:28px 40px 4px;">
+              <img src="${LOGO_URL}" alt="Rently" height="26" style="height:26px;width:auto;display:inline-block;border:0;">
             </td>
           </tr>
           <tr>
-            <td style="padding:0;">
-              <img src="${HERO_IMAGE_URL}" alt="Merry Christmas from Rently — Onboard. List. Refer. Win!" width="520" style="width:100%;max-width:520px;height:auto;display:block;border:0;">
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:36px 40px 8px;">
-              <h1 style="margin:0 0 20px;font-family:${BRAND.serifFallback};font-weight:400;font-size:22px;color:${BRAND.ink};">Merry Christmas, ${greetName}!</h1>
-              <p style="margin:0 0 18px;font-family:${BRAND.sansFallback};font-size:15px;line-height:1.65;color:${BRAND.inkSoft};">As the year winds down, we just wanted to say thank you for being part of the Rently community. May this season bring you more opportunities, greater success, and lasting joy.</p>
-              <p style="margin:0 0 18px;font-family:${BRAND.sansFallback};font-size:15px;line-height:1.65;color:${BRAND.inkSoft};">Quick reminder before the year closes out: our <strong>Refer &amp; Win</strong> campaign is still live. Share your personal referral link with a Rental Partner you know — every real step they take (registering, getting verified, listing) earns you points. The Ambassador with the highest score when the challenge closes wins an <strong>Airtel Outdoor Unit</strong>, hosted and fulfilled through our partner SwapConnect.</p>
-              <p style="margin:0 0 18px;font-family:${BRAND.sansFallback};font-size:15px;line-height:1.65;color:${BRAND.inkSoft};">You already have your own referral link waiting — no extra sign-up needed. Refer someone today and grab your shot at the prize.</p>
-              <div style="text-align:center;margin:28px 0 8px;">
-                <a href="${CAMPAIGN_URL}" style="display:inline-block;padding:13px 34px;background:${BRAND.blue};color:#FFFFFF;text-decoration:none;font-family:${BRAND.sansFallback};font-size:14px;font-weight:700;border-radius:999px;">Grab Your Referral Link</a>
-              </div>
-              <p style="margin:0 0 18px;font-family:${BRAND.sansFallback};font-size:12px;line-height:1.6;color:${BRAND.inkFaint};text-align:center;word-break:break-all;">Or paste this link into your browser: <a href="${CAMPAIGN_URL}" style="color:${BRAND.blue};">${CAMPAIGN_URL}</a></p>
+            <td style="padding:20px 40px 8px;">
+              <h1 style="margin:0 0 20px;font-family:${BRAND.serifFallback};font-weight:400;font-size:21px;color:${BRAND.ink};">Merry Christmas, ${greetName},</h1>
+              <p style="margin:0 0 16px;font-family:${BRAND.sansFallback};font-size:15px;line-height:1.65;color:${BRAND.inkSoft};">As the year winds down, we just wanted to say thank you for being part of the Rently community this year.</p>
+              <p style="margin:0 0 16px;font-family:${BRAND.sansFallback};font-size:15px;line-height:1.65;color:${BRAND.inkSoft};">One reminder before the year closes: our Refer &amp; Win programme is still open. If you know a Rental Partner, your own referral link is already set up on your dashboard — sharing it is the only step left on your side. Each real step they take (registering, getting verified, listing) earns you points toward the Airtel Outdoor Unit, hosted and fulfilled through our partner SwapConnect.</p>
+              <p style="margin:0 0 4px;font-family:${BRAND.sansFallback};font-size:15px;line-height:1.65;color:${BRAND.inkSoft};">You can see your link and your current standing here: <a href="${CAMPAIGN_URL}" style="color:${BRAND.blue};">${CAMPAIGN_URL}</a></p>
             </td>
           </tr>
           <tr>
             <td style="padding:8px 40px 32px;">
-              <div style="height:1px;background:${BRAND.line};margin:12px 0 20px;"></div>
+              <div style="height:1px;background:${BRAND.line};margin:20px 0 16px;"></div>
               <p style="margin:0;font-family:${BRAND.sansFallback};font-size:12px;line-height:1.6;color:${BRAND.inkFaint};">
-                Rently &middot; Dynamics Technology Ltd.<br>
-                Merry Christmas and Happy New Year from all of us at Rently.
+                Merry Christmas and Happy New Year, from all of us at Rently.<br>
+                Rently &middot; Dynamics Technology Ltd.
               </p>
             </td>
           </tr>
@@ -101,20 +90,20 @@ function renderCampaignEmailHtml(firstName: string): string {
 }
 
 function renderCampaignEmailText(firstName: string): string {
-  return `Merry Christmas, ${firstName || 'there'}!
+  return `Merry Christmas, ${firstName || 'there'},
 
-As the year winds down, we just wanted to say thank you for being part of the Rently community. May this season bring you more opportunities, greater success, and lasting joy.
+As the year winds down, we just wanted to say thank you for being part of the Rently community this year.
 
-Quick reminder before the year closes out: our Refer & Win campaign is still live. Share your personal referral link with a Rental Partner you know — every real step they take (registering, getting verified, listing) earns you points. The Ambassador with the highest score when the challenge closes wins an Airtel Outdoor Unit, hosted and fulfilled through our partner SwapConnect.
+One reminder before the year closes: our Refer & Win programme is still open. If you know a Rental Partner, your own referral link is already set up on your dashboard — sharing it is the only step left on your side. Each real step they take (registering, getting verified, listing) earns you points toward the Airtel Outdoor Unit, hosted and fulfilled through our partner SwapConnect.
 
-You already have your own referral link waiting — no extra sign-up needed. Refer someone today and grab your shot at the prize:
+You can see your link and your current standing here:
 
 ${CAMPAIGN_URL}
 
-Merry Christmas and Happy New Year from all of us at Rently.`;
+Merry Christmas and Happy New Year, from all of us at Rently.`;
 }
 
-const SUBJECT = 'Merry Christmas from Rently — Refer & Win is still live';
+const SUBJECT = 'Merry Christmas from Rently, and a quick Refer & Win reminder';
 
 async function run() {
   const dryRun = process.env.CONFIRM_SEND !== '1';
