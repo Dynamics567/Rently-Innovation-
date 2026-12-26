@@ -24,7 +24,9 @@
     "migration:run": "npm run typeorm -- migration:run -d src/database/data-source.ts",
     "migration:revert": "npm run typeorm -- migration:revert -d src/database/data-source.ts",
     "seed": "ts-node -r tsconfig-paths/register src/database/seeds/run-seed.ts",
-    "promote": "ts-node -r tsconfig-paths/register src/database/seeds/promote-user.ts"
+    "promote": "ts-node -r tsconfig-paths/register src/database/seeds/promote-user.ts",
+    "christmas-campaign": "ts-node -r tsconfig-paths/register src/database/seeds/send-christmas-campaign-email.ts",
+    "christmas-campaign:prod": "node dist/database/seeds/send-christmas-campaign-email.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.529.1",
